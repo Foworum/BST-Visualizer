@@ -1,30 +1,56 @@
-import { useEffect, useState } from "react";
-import api from "./services/api";
+import useBST from "./hooks/useBST";
+
+import TreeCanvas from "./components/Tree/TreeCanvas";
+import ControlPanel from "./components/Controls/ControlPanel";
+import AnimationControls from "./components/Controls/AnimationControls";
+
+import "./styles/App.css";
 
 function App() {
-    const [message, setMessage] = useState("Đang kết nối...");
-    const [status, setStatus] = useState("loading");
-
-    useEffect(() => {
-        api.get("/health")
-            .then((response) => {
-                setMessage(response.data.message);
-                setStatus("success");
-            })
-            .catch((error) => {
-                console.error(error);
-                setMessage("Không thể kết nối Backend!");
-                setStatus("error");
-            });
-    }, []);
-
+    const bst = useBST();
     return (
-        <div style={{ padding: "30px" }}>
-            <h1>BST Visualizer</h1>
-            <h2>Kiểm tra kết nối Frontend - Backend</h2>
+        <div className="app">
+            <header className="app-header">
+                <h1>BST Visualizer</h1>
+                <p>
+                    Interactive Binary Search Tree Visualization
+                </p>
+            </header>
+            <main className="app-main">
+                {/* Khu vuc dieu khien */}
+                <section className="control-section">
+                    <ControlPanel
+                        insert={bst.insert}
+                        search={bst.search}
+                        deleteNode={bst.deleteNode}
+                        inorderTraversal={bst.inorderTraversal}
+                        preorderTraversal={bst.preorderTraversal}
+                        postorderTraversal={bst.postorderTraversal}
+                        findMax={bst.findMax}
+                        findMin={bst.findMin}
+                        reset={bst.reset}
+                        loading={bst.loading}
+                    />
+                </section>
 
-            <p>Trạng thái: {status}</p>
-            <p>{message}</p>
+                {/* Khu vuc hien thi cay */}
+                <section className="animation-section">
+                    <AnimationControls
+                        steps={bst.steps}
+                        currentStep={bst.currentStep}
+                        nextStep={bst.nextStep}
+                        previousStep={bst.previousStep}
+                        loading={bst.loading}
+                    />
+                </section>
+
+                {/* Hien thi loi */}
+                {bst.error && (
+                    <div className="error-message">
+                        {bst.error}
+                    </div>
+                )}
+            </main>
         </div>
     );
 }

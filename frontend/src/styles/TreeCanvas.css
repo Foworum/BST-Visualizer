@@ -1,0 +1,51 @@
+.tree-canvas {
+    width: 100%;
+    min-height: 350px;
+    max-height: 600px;
+
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+
+    overflow: auto;
+
+    padding: 20px;
+    box-sizing: border-box;
+
+    background-color: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+}
+
+.tree-canvas svg {
+    display: block;
+    flex-shrink: 0;
+    overflow: visible;
+}
+
+.tree-empty {
+    width: 100%;
+    min-height: 350px;
+    
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    background-color: #F8FAFC;
+    border: 1px dashed #CBD5E1;
+    border-radius: 12px;
+
+    color: #64748B;
+    text-align: center;
+}
+
+.tree-empty p:first-child {
+    font-size: 20px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.tree-empty p:last-child {
+    font-size: 14px;
+}

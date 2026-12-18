@@ -1,5 +1,6 @@
 import TreeNode from "./TreeNode"
 import TreeEdge from "./TreeEdge"
+import "../../styles/TreeCanvas.css"
 
 const NODE_RADIUS = 22;
 const HORIZONTAL_GAP = 80;
