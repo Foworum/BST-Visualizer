@@ -49,21 +49,21 @@ function ControlPanel({
                 </button>
             </div>
             <div className="traversal-controls">
-                <button onClick={() => handleValueOperation(inorderTraversal)} disabled={loading}>
+                <button onClick={inorderTraversal} disabled={loading}>
                     Duyệt In-order
                 </button>
-                <button onClick={() => handleValueOperation(preorderTraversal)} disabled={loading}>
+                <button onClick={preorderTraversal} disabled={loading}>
                     Duyệt Pre-order
                 </button>
-                <button onClick={() => handleValueOperation(postorderTraversal)} disabled={loading}>
+                <button onClick={postorderTraversal} disabled={loading}>
                     Duyệt Post-order
                 </button>
             </div>
             <div className="min-max-controls">
-                <button onClick={() => handleValueOperation(findMin)} disabled={loading}>
+                <button onClick={findMin} disabled={loading}>
                     Tìm Min
                 </button>
-                <button onClick={() => handleValueOperation(findMax)} disabled={loading}>
+                <button onClick={findMax} disabled={loading}>
                     Tìm Max
                 </button>
             </div>

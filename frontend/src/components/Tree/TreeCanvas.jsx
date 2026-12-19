@@ -55,6 +55,28 @@ function TreeCanvas({ root, step }) {
     const maxY = Math.max(...nodes.map((node) => node.y));
     const canvasWidth = maxX + PADDING;
     const canvasHeight = maxY + PADDING;
+    const statusMap = {
+        found: "found",
+        insert: "found",
+        deleted: "deleted",
+        delete: "deleted",
+        traverse: "visited",
+        visit: "active",
+        compare: "active",
+        "go-left": "active",
+        "go-right": "active",
+        replace: "active",
+        "find-successor": "active",
+        "visit-successor": "active",
+        "successor-found": "found",
+    };
+    const currentStatus = (node) => {
+    if (!step || step.data !== node.value) {
+        return "default";
+    }
+
+    return statusMap[step.type] || "active";
+};
     return (
         <div className="tree-canvas">
             <svg
@@ -82,9 +104,7 @@ function TreeCanvas({ root, step }) {
                         y={node.y}
                         value={node.value}
                         radius={NODE_RADIUS}
-                        status={step?.data === node.value
-                            ? ({ found: 'found', delete: 'deleted', traverse: 'visited' }[step.type] || 'active')
-                            : 'default'}
+                        status={currentStatus(node)}
                     />
                 ))}
             </svg>

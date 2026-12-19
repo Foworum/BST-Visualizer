@@ -38,12 +38,23 @@ function App() {
                     <TreeCanvas root={bst.root} step={bst.steps[bst.currentStep]} />
                 </section>
 
+                <section className="step-info">
+                    <h3>Current Operation</h3>
+
+                    {bst.steps[bst.currentStep] ? (
+                        <p>{bst.steps[bst.currentStep].message}</p>
+                    ) : (
+                        <p>Press Play or Next to start visualization.</p>
+                    )}
+                </section>
+
                 <section className="animation-section">
                     <AnimationControls
                         steps={bst.steps}
                         currentStep={bst.currentStep}
                         nextStep={bst.nextStep}
                         previousStep={bst.previousStep}
+                        restartSteps={bst.restartSteps}
                         loading={bst.loading}
                     />
                 </section>
