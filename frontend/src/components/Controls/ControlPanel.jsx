@@ -22,8 +22,10 @@ function ControlPanel({
         if (!Number.isFinite(number)) {
             return;
         }
-        await operation(number);
-        setValue("");
+        const result = await operation(number);
+        if (result) {
+            setValue("");
+        }
     };
     return (
         <div className="control-panel">

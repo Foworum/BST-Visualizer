@@ -35,9 +35,10 @@ function TreeNode({
                 textAnchor="middle"
                 dominantBaseline="middle"
                 fill="#FFFFFF"
-                fontsize="14"
+                fontSize="14"
                 fontWeight="600"
             >
+                {value}
             </text>
         </g>
     );

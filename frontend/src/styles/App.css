@@ -66,3 +66,75 @@ input {
         font-size: 24px;
     }
 }
+
+.control-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.control-panel h2 {
+    margin: 0;
+    font-size: 22px;
+}
+
+.value-input {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.value-input input {
+    flex: 1;
+    min-width: 150px;
+    padding: 10px 12px;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    outline: none;
+}
+
+.value-input input:focus {
+    border-color: #3B82F6;
+}
+
+.control-panel button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 8px;
+    background: #2563EB;
+    color: white;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.control-panel button:hover:not(:disabled) {
+    background: #1D4ED8;
+}
+
+.control-panel button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.control-group h3 {
+    margin: 0 0 10px;
+    font-size: 16px;
+}
+
+.button-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.reset-controls button {
+    background: #DC2626;
+}
+
+.reset-controls button:hover:not(:disabled) {
+    background: #B91C1C;
+}

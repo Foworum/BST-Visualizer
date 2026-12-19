@@ -34,6 +34,10 @@ function App() {
                 </section>
 
                 {/* Khu vuc hien thi cay */}
+                <section className="tree-section">
+                    <TreeCanvas root={bst.root} step={bst.steps[bst.currentStep]} />
+                </section>
+
                 <section className="animation-section">
                     <AnimationControls
                         steps={bst.steps}

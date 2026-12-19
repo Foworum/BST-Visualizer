@@ -12,37 +12,36 @@ function calculateLayout(root) {
     const nodes = [];
     const edges = [];
     let index = 0;
-    function traverse(node, depth = 0, parent = null) {
-        if (!node) return;
-        // Duyet cay con trai
-        traverse(node.left, depth + 1, node);
-        // Gan toa do cho node hien tai
+    function traverse(node, depth = 0, path = 'root') {
+        if (!node) return null;
+        const left = traverse(node.left, depth + 1, `${path}-left`);
         const currentNode = {
-            id: index,
+            id: path,
             value: node.value,
             x: PADDING + index * HORIZONTAL_GAP,
             y: PADDING + depth * LEVEL_GAP,
         };
         index++;
         nodes.push(currentNode);
-        // Tao duong noi voi node cha
-        if (parent) {
-            edges.push({
-                id:'${parent.id}-${currentNode.id}',
-                x1: parent.x,
-                y1: parent.y,
-                x2: currentNode.x,
-                y2: currentNode.y,
-            });
+        const right = traverse(node.right, depth + 1, `${path}-right`);
+        for (const child of [left, right]) {
+            if (child) {
+                edges.push({
+                    id: `${currentNode.id}-${child.id}`,
+                    x1: currentNode.x,
+                    y1: currentNode.y,
+                    x2: child.x,
+                    y2: child.y,
+                });
+            }
         }
-        // Duyet cay con phai
-        traverse(node.right, depth + 1, currentNode);
+        return currentNode;
     }
     traverse(root);
     return { nodes, edges };
 }
 
-function TreeCanvas({ root }) {
+function TreeCanvas({ root, step }) {
     if (!root) {
         return (
             <div className="tree-empty">
@@ -61,7 +60,9 @@ function TreeCanvas({ root }) {
             <svg
                 width={canvasWidth}
                 height={canvasHeight}
-                viewBox={'0 0 ${canvasWidth} ${canvasHeight}'}
+                viewBox={`0 0 ${canvasWidth} ${canvasHeight}`}
+                role="img"
+                aria-label="Binary search tree"
             >
                 {/* Ve cac duong noi */}
                 {edges.map((edge) => (
@@ -81,6 +82,9 @@ function TreeCanvas({ root }) {
                         y={node.y}
                         value={node.value}
                         radius={NODE_RADIUS}
+                        status={step?.data === node.value
+                            ? ({ found: 'found', delete: 'deleted', traverse: 'visited' }[step.type] || 'active')
+                            : 'default'}
                     />
                 ))}
             </svg>
