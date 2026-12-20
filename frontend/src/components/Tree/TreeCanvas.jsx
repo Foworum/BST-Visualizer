@@ -65,7 +65,7 @@ function TreeCanvas({ root, step }) {
         compare: "active",
         "go-left": "active",
         "go-right": "active",
-        replace: "active",
+        replace: "found",
         "find-successor": "active",
         "visit-successor": "active",
         "successor-found": "found",

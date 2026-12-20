@@ -35,7 +35,7 @@ function App() {
 
                 {/* Khu vuc hien thi cay */}
                 <section className="tree-section">
-                    <TreeCanvas root={bst.root} step={bst.steps[bst.currentStep]} />
+                    <TreeCanvas root={bst.displayRoot} step={bst.steps[bst.currentStep]} />
                 </section>
 
                 <section className="step-info">

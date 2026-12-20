@@ -8,8 +8,12 @@ function AnimationControls({
     restartSteps,
     loading,
 }) {
-    const [isPlaying, setIsPlaying] = useState(false);
+    const [playingSteps, setPlayingSteps] = useState(null);
     const [speed, setSpeed] = useState(1);
+    const isPlaying =
+        playingSteps === steps &&
+        steps.length > 0 &&
+        currentStep < steps.length - 1;
 
     // Tự động chuyển sang bước tiếp theo
     useEffect(() => {
@@ -31,13 +35,6 @@ function AnimationControls({
         nextStep,
     ]);
 
-    // Tự động dừng khi đến bước cuối
-    useEffect(() => {
-        if (steps.length === 0 || currentStep >= steps.length - 1) {
-            setIsPlaying(false);
-        }
-    }, [currentStep, steps.length]);
-
     // Phát Animation
     const handlePlay = () => {
         if (steps.length === 0 || loading) return;
@@ -46,23 +43,23 @@ function AnimationControls({
             restartSteps();
         }
 
-        setIsPlaying(true);
+        setPlayingSteps(steps);
     };
 
     // Tạm dừng
     const handlePause = () => {
-        setIsPlaying(false);
+        setPlayingSteps(null);
     };
 
     // Chuyển bước trước
     const handlePrevious = () => {
-        setIsPlaying(false);
+        setPlayingSteps(null);
         previousStep();
     };
 
     // Chuyển bước tiếp
     const handleNext = () => {
-        setIsPlaying(false);
+        setPlayingSteps(null);
         nextStep();
     };
 

@@ -1,8 +1,10 @@
 import { useState, useCallback } from "react";
 import BSTService from "../services/BSTService";
+import { getTreeStateAtStep } from "../utils/treeStateReplay";
 
 function useBST() {
     const [root, setRoot] = useState(null);
+    const [initialRoot, setInitialRoot] = useState(null);
     const [steps, setSteps] = useState([]);
     const [currentStep, setCurrentStep] = useState(-1);
     const [loading, setLoading] = useState(false);
@@ -20,8 +22,9 @@ function useBST() {
             if (result.root !== undefined) {
                 setRoot(result.root);
             }
+            setInitialRoot(result.initialRoot ?? null);
             setSteps(result.steps || []);
-            setCurrentStep(-1);
+            setCurrentStep(result.steps?.length ? 0 : -1);
             return result;
         } catch (err) {
             const message = err.response?.data?.message || err.message || "Đã xảy ra lỗi.";
@@ -56,13 +59,18 @@ function useBST() {
 
     const reset = () => {
         setRoot(null);
+        setInitialRoot(null);
         setSteps([]);
         setCurrentStep(-1);
         setError(null);
     };
 
+    // Replay structural changes up to the selected step, including a null root.
+    const displayRoot = getTreeStateAtStep(initialRoot, steps, currentStep);
+
     return {
         root,
+        displayRoot,
         steps,
         currentStep,
         loading,
