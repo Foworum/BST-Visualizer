@@ -69,7 +69,7 @@ function ControlPanel({
             </div>
             <div className="reset-control">
                 <button onClick={reset} disabled={loading}>
-                    Đặt lại
+                    Xóa toàn bộ cây
                 </button>
             </div>
         </div>

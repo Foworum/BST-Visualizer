@@ -23,6 +23,15 @@
     overflow: visible;
 }
 
+.tree-node {
+    cursor: pointer;
+}
+
+.tree-node:focus-visible circle {
+    stroke: #7C3AED;
+    stroke-width: 4;
+}
+
 .tree-empty {
     width: 100%;
     min-height: 350px;

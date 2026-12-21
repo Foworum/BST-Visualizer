@@ -80,3 +80,42 @@ test("search and traversal retain the tree and preserve visit order", async () =
         assert.deepEqual(getTreeStateAtStep(traversal.initialRoot, traversal.steps, index), root);
     }
 });
+
+test("API rejects malformed and unordered trees with 400", async () => {
+    for (const root of [
+        { value: 8, left: null },
+        { value: "8", left: null, right: null },
+        { value: 8, left: { value: 10, left: null, right: null }, right: null },
+        { value: 8, left: { value: 3, left: null, right: { value: 9, left: null, right: null } }, right: null },
+        { value: 8, left: null, right: { value: 8, left: null, right: null } },
+    ]) {
+        const response = await fetch(baseUrl + "/insert", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ root, value: 5 }),
+        });
+        assert.equal(response.status, 400);
+        assert.equal((await response.json()).success, false);
+    }
+});
+
+test("build creates a fresh tree with replayable inserts and skips duplicates", async () => {
+    const result = await post("build", { values: [8, 3, 10, 3, 5] });
+    assert.equal(result.operation, "build");
+    assert.deepEqual(result.data, { inserted: 4, duplicates: 1 });
+    assert.equal(result.initialRoot, null);
+    assert.equal(getTreeStateAtStep(result.initialRoot, result.steps, 0).value, 8);
+    assert.deepEqual(getTreeStateAtStep(result.initialRoot, result.steps, result.steps.length - 1), result.root);
+    assert.equal(result.root.left.right.value, 5);
+});
+
+test("build rejects empty, nonnumeric and oversized lists", async () => {
+    for (const values of [[], ["8"], Array(101).fill(1)]) {
+        const response = await fetch(baseUrl + "/build", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ values }),
+        });
+        assert.equal(response.status, 400);
+    }
+});

@@ -138,3 +138,45 @@ input {
 .reset-control button:hover:not(:disabled) {
     background: #B91C1C;
 }
+
+.tree-setup,
+.tree-setup form,
+.info-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.tree-setup h2,
+.info-panel h2 {
+    margin: 0;
+}
+
+.tree-setup form input {
+    flex: 1;
+    min-width: 120px;
+    padding: 8px 12px;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+}
+
+.tree-setup button {
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 8px;
+    background: #2563EB;
+    color: white;
+    cursor: pointer;
+}
+
+.tree-setup button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.info-panel {
+    padding: 20px;
+    border: 2px solid #E2E8F0;
+    border-radius: 12px;
+    background: #fff;
+}

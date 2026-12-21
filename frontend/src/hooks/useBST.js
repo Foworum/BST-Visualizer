@@ -7,6 +7,7 @@ function useBST() {
     const [initialRoot, setInitialRoot] = useState(null);
     const [steps, setSteps] = useState([]);
     const [currentStep, setCurrentStep] = useState(-1);
+    const [operationResult, setOperationResult] = useState(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
 
@@ -23,8 +24,12 @@ function useBST() {
                 setRoot(result.root);
             }
             setInitialRoot(result.initialRoot ?? null);
+            setOperationResult({ operation: result.operation, data: result.data });
             setSteps(result.steps || []);
-            setCurrentStep(result.steps?.length ? 0 : -1);
+            // Show the completed tree after a bulk build. Play can replay it.
+            setCurrentStep(result.steps?.length
+                ? (result.operation === "build" ? result.steps.length - 1 : 0)
+                : -1);
             return result;
         } catch (err) {
             const message = err.response?.data?.message || err.message || "Đã xảy ra lỗi.";
@@ -35,6 +40,7 @@ function useBST() {
         }
     };
     const insert = (value) => executeOperation("insert", value);
+    const buildTree = (values) => executeOperation("build", values);
     const search = (value) => executeOperation("search", value);
     const deleteNode = (value) => executeOperation("delete", value);
     const inorderTraversal = () => executeOperation("inorderTraversal");
@@ -55,6 +61,7 @@ function useBST() {
 
     const restartSteps = useCallback(() => {
         setCurrentStep(-1);
+        setOperationResult(null);
     }, []);
 
     const reset = () => {
@@ -73,9 +80,11 @@ function useBST() {
         displayRoot,
         steps,
         currentStep,
+        operationResult,
         loading,
         error,
         insert,
+        buildTree,
         search,
         deleteNode,
         inorderTraversal,

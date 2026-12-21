@@ -41,7 +41,7 @@ function calculateLayout(root) {
     return { nodes, edges };
 }
 
-function TreeCanvas({ root, step }) {
+function TreeCanvas({ root, step, selectedValue, onSelectNode }) {
     if (!root) {
         return (
             <div className="tree-empty">
@@ -83,7 +83,7 @@ function TreeCanvas({ root, step }) {
                 width={canvasWidth}
                 height={canvasHeight}
                 viewBox={`0 0 ${canvasWidth} ${canvasHeight}`}
-                role="img"
+                role="group"
                 aria-label="Binary search tree"
             >
                 {/* Ve cac duong noi */}
@@ -104,6 +104,8 @@ function TreeCanvas({ root, step }) {
                         y={node.y}
                         value={node.value}
                         radius={NODE_RADIUS}
+                        selected={selectedValue === node.value}
+                        onSelect={onSelectNode}
                         status={currentStatus(node)}
                     />
                 ))}

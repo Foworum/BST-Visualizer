@@ -1,13 +1,27 @@
+import { useState } from "react";
 import useBST from "./hooks/useBST";
 
 import TreeCanvas from "./components/Tree/TreeCanvas";
 import ControlPanel from "./components/Controls/ControlPanel";
 import AnimationControls from "./components/Controls/AnimationControls";
+import TreeSetupControls from "./components/Controls/TreeSetupControls";
+import TreeDetails from "./components/Tree/TreeDetails";
+import OperationResult from "./components/OperationResult";
 
 import "./styles/App.css";
 
 function App() {
     const bst = useBST();
+    const [selectedValue, setSelectedValue] = useState(null);
+    const buildTree = async (values) => {
+        const result = await bst.buildTree(values);
+        if (result) setSelectedValue(null);
+        return result;
+    };
+    const reset = () => {
+        setSelectedValue(null);
+        bst.reset();
+    };
     return (
         <div className="app">
             <header className="app-header">
@@ -17,6 +31,9 @@ function App() {
                 </p>
             </header>
             <main className="app-main">
+                <section className="control-section">
+                    <TreeSetupControls buildTree={buildTree} loading={bst.loading} />
+                </section>
                 {/* Khu vuc dieu khien */}
                 <section className="control-section">
                     <ControlPanel
@@ -28,15 +45,23 @@ function App() {
                         postorderTraversal={bst.postorderTraversal}
                         findMax={bst.findMax}
                         findMin={bst.findMin}
-                        reset={bst.reset}
+                        reset={reset}
                         loading={bst.loading}
                     />
                 </section>
 
                 {/* Khu vuc hien thi cay */}
                 <section className="tree-section">
-                    <TreeCanvas root={bst.displayRoot} step={bst.steps[bst.currentStep]} />
+                    <TreeCanvas
+                        root={bst.displayRoot}
+                        step={bst.steps[bst.currentStep]}
+                        selectedValue={selectedValue}
+                        onSelectNode={setSelectedValue}
+                    />
                 </section>
+
+                <TreeDetails root={bst.displayRoot} selectedValue={selectedValue} />
+                <OperationResult result={bst.operationResult} />
 
                 <section className="step-info">
                     <h3>Current Operation</h3>
