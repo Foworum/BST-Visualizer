@@ -5,8 +5,8 @@
 body {
     margin: 0;
     font-family: Arial, sans-serif;
-    background-color: #F1F5F9;
-    color: #1E293B;
+    background-color: var(--bg);
+    color: var(--text-h);
 }
 
 button,
@@ -43,11 +43,15 @@ input {
 
 .control-section,
 .tree-section,
-.animation-section {
-    background-color: rgb(201, 191, 191);
+.animation-section,
+.step-info,
+.info-panel {
+    background-color: var(--surface);
     padding: 20px;
     border-radius: 12px;
-    border: 2px solid #E2E8F0;
+    border: 1px solid var(--border);
+    color: var(--text-h);
+    box-shadow: 0 2px 8px rgb(15 23 42 / 5%);
 }
 
 .error-message {
@@ -88,13 +92,15 @@ input {
     flex: 1;
     min-width: 150px;
     padding: 10px 12px;
-    border: 1px solid #CBD5E1;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--text-h);
     border-radius: 8px;
     outline: none;
 }
 
 .value-input input:focus {
-    border-color: #3B82F6;
+    border-color: var(--focus);
 }
 
 .control-panel button {
@@ -105,14 +111,14 @@ input {
     padding: 10px 14px;
     border: none;
     border-radius: 8px;
-    background: #2563EB;
+    background: var(--primary);
     color: white;
     cursor: pointer;
     transition: background 0.2s;
 }
 
 .control-panel button:hover:not(:disabled) {
-    background: #1D4ED8;
+    background: var(--primary-hover);
 }
 
 .control-panel button:disabled {
@@ -156,7 +162,9 @@ input {
     flex: 1;
     min-width: 120px;
     padding: 8px 12px;
-    border: 1px solid #CBD5E1;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--text-h);
     border-radius: 8px;
 }
 
@@ -164,7 +172,7 @@ input {
     padding: 8px 14px;
     border: 0;
     border-radius: 8px;
-    background: #2563EB;
+    background: var(--primary);
     color: white;
     cursor: pointer;
 }
@@ -175,8 +183,41 @@ input {
 }
 
 .info-panel {
-    padding: 20px;
-    border: 2px solid #E2E8F0;
-    border-radius: 12px;
-    background: #fff;
+    gap: 10px;
+}
+
+.animation-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.animation-controls button {
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-subtle);
+    color: var(--text-h);
+    cursor: pointer;
+}
+
+.animation-controls button:hover:not(:disabled),
+.tree-setup button:hover:not(:disabled) {
+    background: var(--primary-hover);
+    color: white;
+}
+
+.animation-controls button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.animation-speed input {
+    accent-color: var(--primary);
+}
+
+button:focus-visible,
+input:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
 }

@@ -4,7 +4,7 @@
     max-height: 600px;
 
     display: flex;
-    justify-content: center;
+    justify-content: flex-start;
     align-items: flex-start;
 
     overflow: auto;
@@ -12,14 +12,15 @@
     padding: 20px;
     box-sizing: border-box;
 
-    background-color: #F8FAFC;
-    border: 1px solid #E2E8F0;
+    background-color: var(--surface-subtle);
+    border: 1px solid var(--border);
     border-radius: 12px;
 }
 
 .tree-canvas svg {
     display: block;
     flex-shrink: 0;
+    margin-inline: auto;
     overflow: visible;
 }
 
@@ -41,8 +42,8 @@
     justify-content: center;
     align-items: center;
 
-    background-color: #F8FAFC;
-    border: 1px dashed #CBD5E1;
+    background-color: var(--surface-subtle);
+    border: 1px dashed var(--border);
     border-radius: 12px;
 
     color: #64748B;
