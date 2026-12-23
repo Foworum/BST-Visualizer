@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import BSTService from "../services/BSTService";
 
 function useBST() {
@@ -7,24 +7,30 @@ function useBST() {
     const [currentStep, setCurrentStep] = useState(-1);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
+    const [result, setResult] = useState(null);
 
     const executeOperation = async (operation, value) => {
         try {
             setLoading(true);
             setError(null);
             const response = await BSTService[operation](root, value);
-            const result = response.data;
-            if (!result.success) {
-                throw new Error(result.message || "Thao tác thất bại.");
+            const data = response.data;
+            if (!data.success) {
+                throw new Error(data.message || "Thao tác thất bại.");
             }
-            if (result.root !== undefined) {
-                setRoot(result.root);
+            if (data.root !== undefined) {
+                setRoot(data.root);
             }
-            setSteps(result.steps || []);
+            setResult({ operation: data.operation, data: data.data });
+            setSteps(data.steps || []);
             setCurrentStep(-1);
+            return data;
         } catch (err) {
-            const message = err.response?.data?.message || err.message || "Đã xảy ra lỗi.";
+            const message = err.response?.data?.message ||
+                (err.request ? "Không kết nối được backend. Kiểm tra máy chủ rồi thử lại." : err.message) ||
+                "Đã xảy ra lỗi.";
             setError(message);
+            return null;
         } finally {
             setLoading(false);
         }
@@ -38,19 +44,22 @@ function useBST() {
     const findMin = () => executeOperation("findMin");
     const findMax = () => executeOperation("findMax");
 
-    const nextStep = () => {
+    const nextStep = useCallback(() => {
         setCurrentStep((prev) => Math.min(prev + 1, steps.length - 1));
-    };
+    }, [steps.length]);
 
-    const previousStep = () => {
+    const previousStep = useCallback(() => {
         setCurrentStep((prev) => Math.max(prev - 1, -1));
-    };
+    }, []);
+    const restartSteps = useCallback(() => setCurrentStep(-1), []);
+    const clearError = () => setError(null);
 
     const reset = () => {
         setRoot(null);
         setSteps([]);
         setCurrentStep(-1);
         setError(null);
+        setResult(null);
     };
 
     return {
@@ -59,6 +68,8 @@ function useBST() {
         currentStep,
         loading,
         error,
+        result,
+        clearError,
         insert,
         search,
         deleteNode,
@@ -69,6 +80,7 @@ function useBST() {
         findMax,
         nextStep,
         previousStep,
+        restartSteps,
         reset,
     };
 }

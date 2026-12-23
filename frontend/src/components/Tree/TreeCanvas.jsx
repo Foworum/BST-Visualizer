@@ -1,90 +1,75 @@
-import TreeNode from "./TreeNode"
-import TreeEdge from "./TreeEdge"
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import TreeNode from "./TreeNode";
+import TreeEdge from "./TreeEdge";
+import { calculateTreeLayout, NODE_RADIUS } from "../../utils/treeLayout";
 
-const NODE_RADIUS = 22;
-const HORIZONTAL_GAP = 80;
-const LEVEL_GAP = 90;
-const PADDING = 50;
+const STATUS = {
+    visit: "active", compare: "active", "go-left": "active", "go-right": "active",
+    found: "found", insert: "found", delete: "deleted", traverse: "visited",
+};
+const clampZoom = (value) => Math.max(0.001, Math.min(2, value));
 
-// Tinh toa do cho cac node va duong noi
-function calculateLayout(root) {
-    const nodes = [];
-    const edges = [];
-    let index = 0;
-    function traverse(node, depth = 0, parent = null) {
-        if (!node) return;
-        // Duyet cay con trai
-        traverse(node.left, depth + 1, node);
-        // Gan toa do cho node hien tai
-        const currentNode = {
-            id: index,
-            value: node.value,
-            x: PADDING + index * HORIZONTAL_GAP,
-            y: PADDING + depth * LEVEL_GAP,
-        };
-        index++;
-        nodes.push(currentNode);
-        // Tao duong noi voi node cha
-        if (parent) {
-            edges.push({
-                id:'${parent.id}-${currentNode.id}',
-                x1: parent.x,
-                y1: parent.y,
-                x2: currentNode.x,
-                y2: currentNode.y,
-            });
+function TreeCanvas({ root, step }) {
+    const viewport = useRef(null);
+    const [zoom, setZoom] = useState(1);
+    const layout = useMemo(() => calculateTreeLayout(root), [root]);
+    useLayoutEffect(() => {
+        const element = viewport.current;
+        if (element) element.scrollLeft = (element.scrollWidth - element.clientWidth) / 2;
+    }, [layout.width, zoom]);
+
+    const fit = () => {
+        const element = viewport.current;
+        if (!element || !layout.width || !layout.height) return;
+        const width = Math.max(1, element.clientWidth - 32);
+        const height = Math.max(1, element.clientHeight - 32);
+        setZoom(Math.min(1, width / layout.width, height / layout.height));
+        element.scrollTop = 0;
+    };
+    const center = () => {
+        const element = viewport.current;
+        if (element) {
+            element.scrollLeft = (element.scrollWidth - element.clientWidth) / 2;
+            element.scrollTop = 0;
         }
-        // Duyet cay con phai
-        traverse(node.right, depth + 1, currentNode);
-    }
-    traverse(root);
-    return { nodes, edges };
-}
+    };
 
-function TreeCanvas({ root }) {
-    if (!root) {
-        return (
-            <div className="tree-empty">
-                <p>BST is empty.</p>
-                <p>Insert a value to create your tree.</p>
-            </div>
-        );
-    }
-    const { nodes, edges } = calculateLayout(root);
-    const maxX = Math.max(...nodes.map((node) => node.x));
-    const maxY = Math.max(...nodes.map((node) => node.y));
-    const canvasWidth = maxX + PADDING;
-    const canvasHeight = maxY + PADDING;
     return (
-        <div className="tree-canvas">
-            <svg
-                width={canvasWidth}
-                height={canvasHeight}
-                viewBox={'0 0 ${canvasWidth} ${canvasHeight}'}
-            >
-                {/* Ve cac duong noi */}
-                {edges.map((edge) => (
-                    <TreeEdge
-                        key={edge.id}
-                        x1={edge.x1}
-                        y1={edge.y1}
-                        x2={edge.x2}
-                        y2={edge.y2}
-                    />
-                ))}
-                {/* Ve cac node */}
-                {nodes.map((node)=> (
-                    <TreeNode
-                        key={node.id}
-                        x={node.x}
-                        y={node.y}
-                        value={node.value}
-                        radius={NODE_RADIUS}
-                    />
-                ))}
-            </svg>
+        <div className="tree-viewer">
+            <div className="tree-toolbar" aria-label="Điều khiển vùng cây">
+                <span className="tree-toolbar-label">Thu phóng</span>
+                <button type="button" onClick={() => setZoom((value) => clampZoom(value / 1.25))} disabled={!root || zoom <= 0.001} aria-label="Thu nhỏ">−</button>
+                <output>{Number((zoom * 100).toFixed(1))}%</output>
+                <button type="button" onClick={() => setZoom((value) => clampZoom(value * 1.25))} disabled={!root || zoom >= 2} aria-label="Phóng to">+</button>
+                <button type="button" onClick={fit} disabled={!root}>Vừa khung</button>
+                <button type="button" onClick={center} disabled={!root}>Về gốc</button>
+                <button type="button" onClick={() => setZoom(1)} disabled={!root}>100%</button>
+            </div>
+            <div className="tree-viewport" ref={viewport} tabIndex={root ? 0 : undefined} aria-label="Vùng hiển thị cây">
+                {root ? (
+                    <svg
+                        width={layout.width * zoom} height={layout.height * zoom}
+                        viewBox={`0 0 ${layout.width} ${layout.height}`}
+                        role="img" aria-label="Cây tìm kiếm nhị phân"
+                    >
+                        {layout.edges.map((edge) => <TreeEdge key={edge.id} {...edge} />)}
+                        {layout.nodes.map((node) => (
+                            <TreeNode
+                                key={node.id} x={node.x} y={node.y} value={node.value} radius={NODE_RADIUS}
+                                status={step?.data === node.value ? (STATUS[step.type] || "active") : "default"}
+                            />
+                        ))}
+                    </svg>
+                ) : (
+                    <div className="tree-empty">
+                        <span className="empty-symbol" aria-hidden="true">◇</span>
+                        <strong>Cây đang trống</strong>
+                        <p>Nhập một giá trị và chọn Chèn để bắt đầu.</p>
+                    </div>
+                )}
+            </div>
         </div>
-    )
+    );
 }
 
 export default TreeCanvas;

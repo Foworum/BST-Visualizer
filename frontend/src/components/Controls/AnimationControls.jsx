@@ -5,10 +5,12 @@ function AnimationControls({
     currentStep,
     nextStep,
     previousStep,
+    restartSteps,
     loading,
 }) {
-    const [isPlaying, setIsPlaying] = useState(false);
+    const [playingSteps, setPlayingSteps] = useState(null);
     const [speed, setSpeed] = useState(1);
+    const isPlaying = playingSteps === steps && steps.length > 0 && currentStep < steps.length - 1;
     useEffect(() => {
         if (!isPlaying || loading || currentStep >= steps.length - 1) {
             return;
@@ -18,28 +20,21 @@ function AnimationControls({
         }, 1000 / speed);
         return () => clearTimeout(interval);
     }, [isPlaying, loading, currentStep, steps.length, speed, nextStep]);
-    useEffect(() => {
-        if (currentStep >= steps.length - 1) {
-            setIsPlaying(false);
-        }
-    }, [currentStep, steps.length]);
     const handlePlay = () => {
-        if (steps.length === 0) return;
+        if (steps.length === 0 || loading) return;
         if (currentStep >= steps.length - 1) {
-            previousStep();
-            setIsPlaying(false);
-            return;
+            restartSteps();
         }
-        setIsPlaying(true);
+        setPlayingSteps(steps);
     };
     const handlePause = () => {
-        setIsPlaying(false);
+        setPlayingSteps(null);
     };
     return (
         <div className="animation-controls">
             <h3>Animation Controls</h3>
             <div className="animation-buttons">
-                <button onClick={() => { setIsPlaying(false), previousStep(); }} disabled={ loading || currentStep < 0}>
+                <button onClick={() => { setPlayingSteps(null); previousStep(); }} disabled={loading || currentStep < 0}>
                     Previous
                 </button>
                 <button onClick={handlePlay} disabled={loading || steps.length === 0}>
@@ -49,18 +44,19 @@ function AnimationControls({
                     Pause
                 </button>
                 <button onClick={() => {
-                    setIsPlaying(false);
+                    setPlayingSteps(null);
                     nextStep();
                 }} disabled={loading || currentStep >= steps.length - 1}>
                     Next
                 </button>
             </div>
             <div className="animation-speed">
-                <label>
+                <label htmlFor="playback-speed">
                     Speed: {speed}x
                 </label>
                 <input 
                     type="range"
+                    id="playback-speed"
                     min="0.5"
                     max="2"
                     step="0.5"

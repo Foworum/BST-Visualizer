@@ -22,8 +22,8 @@ function ControlPanel({
         if (!Number.isFinite(number)) {
             return;
         }
-        await operation(number);
-        setValue("");
+        const result = await operation(number);
+        if (result) setValue("");
     };
     return (
         <div className="control-panel">
@@ -31,8 +31,12 @@ function ControlPanel({
             <div className="value-input">
                 <input
                     type="number"
+                    aria-label="Giá trị node"
                     value={value}
                     onChange={(e) => setValue(e.target.value)}
+                    onKeyDown={(event) => {
+                        if (event.key === "Enter" && !loading) handleValueOperation(insert);
+                    }}
                     placeholder="Nhập giá trị..."
                     disabled={loading}
                 />
@@ -47,21 +51,21 @@ function ControlPanel({
                 </button>
             </div>
             <div className="traversal-controls">
-                <button onClick={() => handleValueOperation(inorderTraversal)} disabled={loading}>
+                    <button onClick={inorderTraversal} disabled={loading}>
                     Duyệt In-order
                 </button>
-                <button onClick={() => handleValueOperation(preorderTraversal)} disabled={loading}>
+                <button onClick={preorderTraversal} disabled={loading}>
                     Duyệt Pre-order
                 </button>
-                <button onClick={() => handleValueOperation(postorderTraversal)} disabled={loading}>
+                <button onClick={postorderTraversal} disabled={loading}>
                     Duyệt Post-order
                 </button>
             </div>
             <div className="min-max-controls">
-                <button onClick={() => handleValueOperation(findMin)} disabled={loading}>
+                <button onClick={findMin} disabled={loading}>
                     Tìm Min
                 </button>
-                <button onClick={() => handleValueOperation(findMax)} disabled={loading}>
+                <button onClick={findMax} disabled={loading}>
                     Tìm Max
                 </button>
             </div>
