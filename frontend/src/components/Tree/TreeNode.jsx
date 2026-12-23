@@ -4,6 +4,8 @@ function TreeNode({
     value,
     status = "default",
     radius = 22,
+    selected = false,
+    onSelect,
 }) {
     const getNodeColor = () => {
         switch (status) {
@@ -20,14 +22,27 @@ function TreeNode({
         }
     };
     return (
-        <g className="tree-node">
+        <g
+            className="tree-node"
+            role="button"
+            tabIndex={0}
+            aria-label={`Node ${value}`}
+            aria-pressed={selected}
+            onClick={() => onSelect(value)}
+            onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    onSelect(value);
+                }
+            }}
+        >
             <circle
                 cx={x}
                 cy={y}
                 r={radius}
                 fill={getNodeColor()}
-                stroke="#1E293B"
-                strokeWidth="2"
+                stroke={selected ? "#7C3AED" : "#1E293B"}
+                strokeWidth={selected ? 4 : 2}
             />
             <text
                 x={x}

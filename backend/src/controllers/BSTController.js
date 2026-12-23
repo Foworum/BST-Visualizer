@@ -1,4 +1,5 @@
 const BSTService = require('../services/BSTService');
+const validateBST = require('../algorithms/validateBST');
 
 function runTreeOperation(req, res, operation, { requiresValue = false } = {}) {
     try {
@@ -11,7 +12,7 @@ function runTreeOperation(req, res, operation, { requiresValue = false } = {}) {
             });
         }
 
-        if (!Object.prototype.hasOwnProperty.call(body, 'root')) {
+        if (!Object.prototype.hasOwnProperty.call(body, 'root') || !validateBST(body.root)) {
             return res.status(400).json({
                 success: false,
                 message: 'Dữ liệu cây không hợp lệ.',
@@ -43,6 +44,25 @@ function runTreeOperation(req, res, operation, { requiresValue = false } = {}) {
 }
 
 const BSTController = {
+    build(req, res) {
+        const values = req.body?.values;
+        if (!Array.isArray(values) || values.length < 1 || values.length > 100 || !values.every(Number.isFinite)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Cần nhập từ 1 đến 100 giá trị số hữu hạn.',
+            });
+        }
+        try {
+            return res.status(200).json(BSTService.build(values));
+        } catch (error) {
+            return res.status(500).json({
+                success: false,
+                message: 'Đã xảy ra lỗi khi tạo cây.',
+                error: error.message,
+            });
+        }
+    },
+
     insert(req, res) {
         return runTreeOperation(req, res, 'insert', {
             requiresValue: true,

@@ -1,0 +1,223 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: var(--bg);
+    color: var(--text-h);
+}
+
+button,
+input {
+    font: inherit;
+}
+
+.app {
+    min-height: 100vh;
+    padding: 24px;
+}
+
+.app-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.app-header h1 {
+    margin-bottom: 8px;
+    font-size: 32px;
+}
+
+.app-header p {
+    color: #64748B;
+}
+
+.app-main {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.control-section,
+.tree-section,
+.animation-section,
+.step-info,
+.info-panel {
+    background-color: var(--surface);
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    color: var(--text-h);
+    box-shadow: 0 2px 8px rgb(15 23 42 / 5%);
+}
+
+.error-message {
+    padding: 12px;
+    border-radius: 8px;
+    background-color: #FEE2E2;
+    color: #B91C1C;
+}
+
+@media (max-width: 600px) {
+    .app {
+        padding: 12px;
+    }
+
+    .app-header h1 {
+        font-size: 24px;
+    }
+}
+
+.control-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.control-panel h2 {
+    margin: 0;
+    font-size: 22px;
+}
+
+.value-input {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.value-input input {
+    flex: 1;
+    min-width: 150px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--text-h);
+    border-radius: 8px;
+    outline: none;
+}
+
+.value-input input:focus {
+    border-color: var(--focus);
+}
+
+.control-panel button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 8px;
+    background: var(--primary);
+    color: white;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.control-panel button:hover:not(:disabled) {
+    background: var(--primary-hover);
+}
+
+.control-panel button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.control-group h3 {
+    margin: 0 0 10px;
+    font-size: 16px;
+}
+
+.button-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.reset-control button {
+    background: #DC2626;
+}
+
+.reset-control button:hover:not(:disabled) {
+    background: #B91C1C;
+}
+
+.tree-setup,
+.tree-setup form,
+.info-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.tree-setup h2,
+.info-panel h2 {
+    margin: 0;
+}
+
+.tree-setup form input {
+    flex: 1;
+    min-width: 120px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--text-h);
+    border-radius: 8px;
+}
+
+.tree-setup button {
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--primary);
+    color: white;
+    cursor: pointer;
+}
+
+.tree-setup button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.info-panel {
+    gap: 10px;
+}
+
+.animation-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.animation-controls button {
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-subtle);
+    color: var(--text-h);
+    cursor: pointer;
+}
+
+.animation-controls button:hover:not(:disabled),
+.tree-setup button:hover:not(:disabled) {
+    background: var(--primary-hover);
+    color: white;
+}
+
+.animation-controls button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.animation-speed input {
+    accent-color: var(--primary);
+}
+
+button:focus-visible,
+input:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}

@@ -1,6 +1,9 @@
 import api from './api';
 
 const BSTService = {
+    build(_root, values) {
+        return api.post('/bst/build', { values });
+    },
     insert(root, value) {
         return api.post('/bst/insert', { root, value });
     },

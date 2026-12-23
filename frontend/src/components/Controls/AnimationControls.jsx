@@ -15,10 +15,10 @@ function AnimationControls({
         if (!isPlaying || loading || currentStep >= steps.length - 1) {
             return;
         }
-        const interval = setTimeout(() => {
+        const timer = setTimeout(() => {
             nextStep();
         }, 1000 / speed);
-        return () => clearTimeout(interval);
+        return () => clearTimeout(timer);
     }, [isPlaying, loading, currentStep, steps.length, speed, nextStep]);
     const handlePlay = () => {
         if (steps.length === 0 || loading) return;

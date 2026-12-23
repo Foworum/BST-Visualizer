@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const BSTController = require('../controllers/BSTController');
 
+router.post('/build', BSTController.build);
 router.post('/insert', BSTController.insert);
 router.post('/search', BSTController.search);
 router.post('/delete', BSTController.delete);

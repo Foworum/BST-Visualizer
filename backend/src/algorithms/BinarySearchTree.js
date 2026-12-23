@@ -7,9 +7,7 @@ class BinarySearchTree {
     }
 
     buildFromJSON(data) {
-        if (data === null) {
-            return null;
-        }
+        if (data === null) return null;
         const node = new Node(data.value);
         node.left = this.buildFromJSON(data.left);
         node.right = this.buildFromJSON(data.right);
@@ -20,212 +18,188 @@ class BinarySearchTree {
         this.root = this.buildFromJSON(data);
     }
 
-    
+    // Copy the tree so later mutations cannot change earlier steps.
+    _snapshot(node) {
+        if (node === null) return null;
+        return {
+            value: node.value,
+            left: this._snapshot(node.left),
+            right: this._snapshot(node.right),
+        };
+    }
 
-    _createResponse(operation, data, steps = []) {
+    _createResponse(operation, data, steps = [], initialRoot = this._snapshot(this.root)) {
         return {
             success: true,
             operation,
             data,
+            initialRoot,
             steps,
-            root: this.root,
+            root: this._snapshot(this.root),
         };
     }
 
     insert(value) {
         const steps = [];
-
+        const initialRoot = this._snapshot(this.root);
         if (this.root === null) {
             this.root = new Node(value);
-            steps.push(createStep("insert", value, `Chèn node ${value} làm gốc của cây`));
-            return this._createResponse("insert", { value, inserted: true }, steps);
+            steps.push(createStep("insert", value, "Chèn node " + value + " làm gốc của cây", this._snapshot(this.root)));
+            return this._createResponse("insert", { value, inserted: true }, steps, initialRoot);
         }
 
         let current = this.root;
         while (true) {
-            steps.push(createStep("visit", current.value, `Đang thăm node ${current.value}`));
-            steps.push(createStep("compare", current.value, `So sánh ${value} với ${current.value}`));
-
+            steps.push(createStep("visit", current.value, "Đang thăm node " + current.value));
+            steps.push(createStep("compare", current.value, "So sánh " + value + " với " + current.value));
             if (value === current.value) {
-                steps.push(createStep("duplicate", current.value, `Node ${value} đã tồn tại trong cây`));
-                return this._createResponse("insert", { value, inserted: false }, steps);
+                steps.push(createStep("duplicate", current.value, "Node " + value + " đã tồn tại trong cây"));
+                return this._createResponse("insert", { value, inserted: false }, steps, initialRoot);
             }
 
-            if (value < current.value) {
-                if (current.left === null) {
-                    current.left = new Node(value);
-                    steps.push(createStep("insert", value, `Chèn node ${value} vào bên trái của node ${current.value}`));
-                    return this._createResponse("insert", { value, inserted: true }, steps);
-                }
-                steps.push(createStep("go-left", current.value, `Đi sang trái từ node ${current.value}`));
-                current = current.left;
-            } else {
-                if (current.right === null) {
-                    current.right = new Node(value);
-                    steps.push(createStep("insert", value, `Chèn node ${value} vào bên phải của node ${current.value}`));
-                    return this._createResponse("insert", { value, inserted: true }, steps);
-                }
-                steps.push(createStep("go-right", current.value, `Đi sang phải từ node ${current.value}`));
-                current = current.right;
+            const side = value < current.value ? "left" : "right";
+            const direction = side === "left" ? "trái" : "phải";
+            if (current[side] === null) {
+                current[side] = new Node(value);
+                steps.push(createStep(
+                    "insert", value,
+                    "Chèn node " + value + " vào bên " + direction + " của node " + current.value,
+                    this._snapshot(this.root)
+                ));
+                return this._createResponse("insert", { value, inserted: true }, steps, initialRoot);
             }
+            steps.push(createStep("go-" + side, current.value, "Đi sang " + direction + " từ node " + current.value));
+            current = current[side];
         }
     }
 
-    createTraversalSteps(node, steps, result) {
-        result.push(node.value);
-        steps.push(createStep("traverse", node.value, `Đang duyệt node ${node.value}`));
+    _traversal(order) {
+        const steps = [];
+        const values = [];
+        const visit = (node) => {
+            values.push(node.value);
+            steps.push(createStep("traverse", node.value, "Đang duyệt node " + node.value));
+        };
+        const traverse = (node) => {
+            if (node === null) return;
+            if (order === "preorder") visit(node);
+            traverse(node.left);
+            if (order === "inorder") visit(node);
+            traverse(node.right);
+            if (order === "postorder") visit(node);
+        };
+        traverse(this.root);
+        return this._createResponse(order, { values }, steps);
     }
 
     inorderTraversal() {
-        const steps = [];
-        const result = [];
-        const traverse = (node) => {
-            if (node === null) return;
-            traverse(node.left);
-            this.createTraversalSteps(node, steps, result);
-            traverse(node.right);
-        };
-        traverse(this.root);
-        return this._createResponse("inorder", { values: result }, steps);
+        return this._traversal("inorder");
     }
 
     preorderTraversal() {
-        const steps = [];
-        const result = [];
-        const traverse = (node) => {
-            if (node === null) return;
-            this.createTraversalSteps(node, steps, result);
-            traverse(node.left);
-            traverse(node.right);
-        };
-        traverse(this.root);
-        return this._createResponse("preorder", { values: result }, steps);
+        return this._traversal("preorder");
     }
 
     postorderTraversal() {
-        const steps = [];
-        const result = [];
-        const traverse = (node) => {
-            if (node === null) return;
-            traverse(node.left);
-            traverse(node.right);
-            this.createTraversalSteps(node, steps, result);
-        };
-        traverse(this.root);
-        return this._createResponse("postorder", { values: result }, steps);
+        return this._traversal("postorder");
     }
 
     search(value) {
         const steps = [];
         let current = this.root;
-
         while (current !== null) {
-            steps.push(createStep("visit", current.value, `Đang thăm node ${current.value}`));
-            steps.push(createStep("compare", current.value, `So sánh ${value} với ${current.value}`));
-
+            steps.push(createStep("visit", current.value, "Đang thăm node " + current.value));
+            steps.push(createStep("compare", current.value, "So sánh " + value + " với " + current.value));
             if (value === current.value) {
-                steps.push(createStep("found", current.value, `Tìm thấy node ${current.value}`));
+                steps.push(createStep("found", current.value, "Tìm thấy node " + current.value));
                 return this._createResponse("search", { query: value, found: true, value: current.value }, steps);
             }
-
-            if (value < current.value) {
-                steps.push(createStep("go-left", current.value, `Đi sang trái từ node ${current.value}`));
-                current = current.left;
-            } else {
-                steps.push(createStep("go-right", current.value, `Đi sang phải từ node ${current.value}`));
-                current = current.right;
-            }
+            const side = value < current.value ? "left" : "right";
+            const direction = side === "left" ? "trái" : "phải";
+            steps.push(createStep("go-" + side, current.value, "Đi sang " + direction + " từ node " + current.value));
+            current = current[side];
         }
-
-        steps.push(createStep("not-found", value, `Không tìm thấy node ${value} trong cây`));
+        steps.push(createStep("not-found", value, "Không tìm thấy node " + value + " trong cây"));
         return this._createResponse("search", { query: value, found: false, value: null }, steps);
     }
 
-    findMin(node = this.root) {
+    _findExtreme(side, operation) {
         const steps = [];
-        let current = node;
-
-        while (current !== null && current.left !== null) {
-            steps.push(createStep("visit", current.value, `Đang thăm node ${current.value}`));
-            current = current.left;
+        let current = this.root;
+        while (current !== null && current[side] !== null) {
+            steps.push(createStep("visit", current.value, "Đang thăm node " + current.value));
+            current = current[side];
         }
-
         const found = current !== null;
         if (found) {
-            steps.push(createStep("found", current.value, `Tìm thấy node nhỏ nhất ${current.value}`));
+            const label = side === "left" ? "nhỏ nhất" : "lớn nhất";
+            steps.push(createStep("found", current.value, "Tìm thấy node " + label + " " + current.value));
         }
-        return this._createResponse("find-min", { found, value: found ? current.value : null }, steps);
+        return this._createResponse(operation, { found, value: found ? current.value : null }, steps);
     }
 
-    findMax(node = this.root) {
-        const steps = [];
-        let current = node;
+    findMin() {
+        return this._findExtreme("left", "find-min");
+    }
 
-        while (current !== null && current.right !== null) {
-            steps.push(createStep("visit", current.value, `Đang thăm node ${current.value}`));
-            current = current.right;
-        }
-
-        const found = current !== null;
-        if (found) {
-            steps.push(createStep("found", current.value, `Tìm thấy node lớn nhất ${current.value}`));
-        }
-        return this._createResponse("find-max", { found, value: found ? current.value : null }, steps);
+    findMax() {
+        return this._findExtreme("right", "find-max");
     }
 
     delete(value) {
         const steps = [];
-        let deleted = false;
+        const initialRoot = this._snapshot(this.root);
+        let current = this.root;
+        let parent = null;
+        let side = null;
 
-        const deleteNode = (node, target) => {
-            if (node === null) {
-                steps.push(createStep("not-found", target, `Không tìm thấy node ${target} trong cây`));
-                return null;
-            }
+        while (current !== null) {
+            steps.push(createStep("visit", current.value, "Đang thăm node " + current.value));
+            steps.push(createStep("compare", current.value, "So sánh " + value + " với " + current.value));
+            if (value === current.value) break;
+            side = value < current.value ? "left" : "right";
+            const direction = side === "left" ? "trái" : "phải";
+            steps.push(createStep("go-" + side, current.value, "Đi sang " + direction + " từ node " + current.value));
+            parent = current;
+            current = current[side];
+        }
 
-            steps.push(createStep("visit", node.value, `Đang thăm node ${node.value}`));
-            if (target < node.value) {
-                steps.push(createStep("go-left", node.value, `Đi sang trái từ node ${node.value}`));
-                node.left = deleteNode(node.left, target);
-                return node;
-            }
-            if (target > node.value) {
-                steps.push(createStep("go-right", node.value, `Đi sang phải từ node ${node.value}`));
-                node.right = deleteNode(node.right, target);
-                return node;
-            }
+        if (current === null) {
+            steps.push(createStep("not-found", value, "Không tìm thấy node " + value + " trong cây"));
+            return this._createResponse("delete", { value, deleted: false }, steps, initialRoot);
+        }
 
-            deleted = true;
-            if (node.left === null && node.right === null) {
-                steps.push(createStep("delete", node.value, `Xóa node lá ${node.value}`));
-                return null;
+        // Highlight the target while it is still present in the tree.
+        steps.push(createStep("delete", value, "Chuẩn bị xóa node " + value));
+        if (current.left === null || current.right === null) {
+            const replacement = current.left || current.right;
+            if (parent === null) this.root = replacement;
+            else parent[side] = replacement;
+            steps.push(createStep("remove", value, "Đã xóa node " + value, this._snapshot(this.root)));
+        } else {
+            steps.push(createStep("find-successor", value, "Tìm node nhỏ nhất trong cây con phải"));
+            let successorParent = current;
+            let successorSide = "right";
+            let successor = current.right;
+            while (true) {
+                steps.push(createStep("visit-successor", successor.value, "Đang thăm node " + successor.value + " để tìm node thay thế"));
+                if (successor.left === null) break;
+                successorParent = successor;
+                successorSide = "left";
+                successor = successor.left;
             }
-            if (node.left === null) {
-                steps.push(createStep("delete", node.value, `Xóa node ${node.value}, thay thế bằng con phải`));
-                return node.right;
-            }
-            if (node.right === null) {
-                steps.push(createStep("delete", node.value, `Xóa node ${node.value}, thay thế bằng con trái`));
-                return node.left;
-            }
-
-            steps.push(createStep("delete", node.value, `Xóa node ${node.value}, tìm node nhỏ nhất trong cây con phải để thay thế`));
-            let minNode = node.right;
-            while (minNode.left !== null) {
-                steps.push(createStep("visit", minNode.value, `Đang thăm node ${minNode.value} để tìm node nhỏ nhất trong cây con phải`));
-                minNode = minNode.left;
-            }
-
-            steps.push(createStep("found", minNode.value, `Tìm thấy node nhỏ nhất ${minNode.value} trong cây con phải`));
-            const oldValue = node.value;
-            node.value = minNode.value;
-            steps.push(createStep("replace", oldValue, `Thay thế node ${oldValue} bằng node ${minNode.value}`));
-            node.right = deleteNode(node.right, minNode.value);
-            return node;
-        };
-
-        this.root = deleteNode(this.root, value);
-        return this._createResponse("delete", { value, deleted }, steps);
+            const replacementValue = successor.value;
+            steps.push(createStep("successor-found", replacementValue, "Tìm thấy node thay thế " + replacementValue));
+            // Replace the target and detach its successor in one structural step.
+            current.value = replacementValue;
+            successorParent[successorSide] = successor.right;
+            steps.push(createStep(
+                "replace", replacementValue,
+                "Thay node " + value + " bằng node " + replacementValue + " và xóa node ở vị trí cũ",
+                this._snapshot(this.root)
+            ));
+        }
+        return this._createResponse("delete", { value, deleted: true }, steps, initialRoot);
     }
 }
 

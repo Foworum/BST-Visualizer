@@ -1,39 +1,46 @@
 export const NODE_RADIUS = 22;
-const GAP = 80;
 const LEVEL_GAP = 90;
+const MIN_GAP = 80;
 const PADDING = 50;
 
+// Lay out each subtree around its root, keeping their contours apart.
 function arrange(node) {
     if (!node) return null;
     const left = arrange(node.left);
     const right = arrange(node.right);
-    let leftOffset = -GAP / 2;
-    let rightOffset = GAP / 2;
+    let leftOffset = left ? -MIN_GAP / 2 : 0;
+    let rightOffset = right ? MIN_GAP / 2 : 0;
+
     if (left && right) {
-        let separation = GAP;
-        for (let depth = 0; depth < Math.min(left.max.length, right.min.length); depth++) {
-            separation = Math.max(separation, left.max[depth] - right.min[depth] + GAP);
+        let separation = MIN_GAP;
+        for (let depth = 0; depth < Math.min(left.rightContour.length, right.leftContour.length); depth++) {
+            separation = Math.max(separation, left.rightContour[depth] - right.leftContour[depth] + MIN_GAP);
         }
         leftOffset = -separation / 2;
         rightOffset = separation / 2;
     }
-    const min = [0];
-    const max = [0];
+
+    const leftContour = [0];
+    const rightContour = [0];
     for (const [child, offset] of [[left, leftOffset], [right, rightOffset]]) {
         if (!child) continue;
-        for (let depth = 0; depth < child.min.length; depth++) {
+        for (let depth = 0; depth < child.leftContour.length; depth++) {
             const level = depth + 1;
-            min[level] = Math.min(min[level] ?? Infinity, child.min[depth] + offset);
-            max[level] = Math.max(max[level] ?? -Infinity, child.max[depth] + offset);
+            const min = child.leftContour[depth] + offset;
+            const max = child.rightContour[depth] + offset;
+            leftContour[level] = Math.min(leftContour[level] ?? Infinity, min);
+            rightContour[level] = Math.max(rightContour[level] ?? -Infinity, max);
         }
     }
-    return { value: node.value, left, right, leftOffset, rightOffset, min, max };
+    return { value: node.value, left, right, leftOffset, rightOffset, leftContour, rightContour };
 }
 
 export function calculateTreeLayout(root) {
     const tree = arrange(root);
     if (!tree) return { nodes: [], edges: [], width: 0, height: 0 };
-    const extent = Math.max(...tree.min.map(Math.abs), ...tree.max.map(Math.abs));
+
+    // Give both sides equal space so the root remains at the canvas center.
+    const extent = Math.max(...tree.leftContour.map(Math.abs), ...tree.rightContour.map(Math.abs));
     const center = extent + PADDING;
     const nodes = [];
     const edges = [];
@@ -45,11 +52,20 @@ export function calculateTreeLayout(root) {
             [branch.right, branch.rightOffset, "right"],
         ]) {
             if (!child) continue;
-            const next = position(child, x + offset, depth + 1, id + "-" + side);
-            edges.push({ id: id + "-" + side, x1: x, y1: current.y, x2: next.x, y2: next.y });
+            const childNode = position(child, x + offset, depth + 1, id + "-" + side);
+            edges.push({
+                id: id + "-" + side,
+                x1: current.x, y1: current.y,
+                x2: childNode.x, y2: childNode.y,
+            });
         }
         return current;
     }
     position(tree, center, 0, "root");
-    return { nodes, edges, width: center * 2, height: PADDING * 2 + (tree.min.length - 1) * LEVEL_GAP };
+    return {
+        nodes,
+        edges,
+        width: center * 2,
+        height: PADDING * 2 + (tree.leftContour.length - 1) * LEVEL_GAP,
+    };
 }

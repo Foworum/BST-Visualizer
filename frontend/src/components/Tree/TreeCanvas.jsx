@@ -5,11 +5,13 @@ import { calculateTreeLayout, NODE_RADIUS } from "../../utils/treeLayout";
 
 const STATUS = {
     visit: "active", compare: "active", "go-left": "active", "go-right": "active",
-    found: "found", insert: "found", delete: "deleted", traverse: "visited",
+    found: "found", insert: "found", delete: "deleted", remove: "deleted", traverse: "visited",
+    replace: "found", "find-successor": "active", "visit-successor": "active",
+    "successor-found": "found", duplicate: "found",
 };
 const clampZoom = (value) => Math.max(0.001, Math.min(2, value));
 
-function TreeCanvas({ root, step }) {
+function TreeCanvas({ root, step, selectedValue, onSelectNode }) {
     const viewport = useRef(null);
     const [zoom, setZoom] = useState(1);
     const layout = useMemo(() => calculateTreeLayout(root), [root]);
@@ -50,12 +52,13 @@ function TreeCanvas({ root, step }) {
                     <svg
                         width={layout.width * zoom} height={layout.height * zoom}
                         viewBox={`0 0 ${layout.width} ${layout.height}`}
-                        role="img" aria-label="Cây tìm kiếm nhị phân"
+                        role="group" aria-label="Cây tìm kiếm nhị phân"
                     >
                         {layout.edges.map((edge) => <TreeEdge key={edge.id} {...edge} />)}
                         {layout.nodes.map((node) => (
                             <TreeNode
                                 key={node.id} x={node.x} y={node.y} value={node.value} radius={NODE_RADIUS}
+                                selected={selectedValue === node.value} onSelect={onSelectNode}
                                 status={step?.data === node.value ? (STATUS[step.type] || "active") : "default"}
                             />
                         ))}

@@ -1,13 +1,28 @@
+import { useState } from "react";
 import useBST from "./hooks/useBST";
 import TreeCanvas from "./components/Tree/TreeCanvas";
 import ControlPanel from "./components/Controls/ControlPanel";
 import AnimationControls from "./components/Controls/AnimationControls";
+import TreeSetupControls from "./components/Controls/TreeSetupControls";
+import TreeDetails from "./components/Tree/TreeDetails";
+import OperationResult from "./components/OperationResult";
 import "./App.css";
 
 function App() {
     const bst = useBST();
+    const [selectedValue, setSelectedValue] = useState(null);
     const step = bst.steps[bst.currentStep];
-    const result = bst.result;
+
+    const buildTree = async (values) => {
+        const result = await bst.buildTree(values);
+        if (result) setSelectedValue(null);
+        return result;
+    };
+    const reset = () => {
+        setSelectedValue(null);
+        bst.reset();
+    };
+
     return (
         <div className="app">
             <header className="app-header">
@@ -31,11 +46,12 @@ function App() {
 
             <main className="app-layout">
                 <aside className="panel controls-panel">
+                    <TreeSetupControls buildTree={buildTree} loading={bst.loading} />
                     <ControlPanel
                         insert={bst.insert} search={bst.search} deleteNode={bst.deleteNode}
                         inorderTraversal={bst.inorderTraversal} preorderTraversal={bst.preorderTraversal}
                         postorderTraversal={bst.postorderTraversal} findMin={bst.findMin}
-                        findMax={bst.findMax} reset={bst.reset} loading={bst.loading}
+                        findMax={bst.findMax} reset={reset} loading={bst.loading}
                     />
                 </aside>
                 <div className="workspace">
@@ -44,7 +60,8 @@ function App() {
                             <div><p className="section-label">Trực quan hóa</p><h2>Cây BST</h2></div>
                         </div>
                         <div className="tree-stage">
-                            <TreeCanvas root={bst.root} step={step} />
+                            <TreeCanvas root={bst.displayRoot} step={step}
+                                selectedValue={selectedValue} onSelectNode={setSelectedValue} />
                             {bst.loading && (
                                 <div className="loading-overlay" role="status">
                                     <span className="spinner" /> Đang cập nhật cây...
@@ -61,27 +78,12 @@ function App() {
                             {step?.message || "Chọn Play hoặc Next để xem từng bước."}
                         </p>
                     </section>
-                    {result && (
-                        <section className="panel result-panel" aria-live="polite">
-                            <h2>Kết quả thao tác</h2>
-                            <p>{formatResult(result)}</p>
-                        </section>
-                    )}
+                    <TreeDetails root={bst.displayRoot} selectedValue={selectedValue} />
+                    <OperationResult result={bst.operationResult} />
                 </div>
             </main>
         </div>
     );
-}
-
-function formatResult({ operation, data }) {
-    if (operation === "insert") return data.inserted ? `Đã chèn ${data.value}.` : `${data.value} đã có trong cây.`;
-    if (operation === "search") return data.found ? `Tìm thấy ${data.value}.` : `Không tìm thấy ${data.query}.`;
-    if (operation === "delete") return data.deleted ? `Đã xóa ${data.value}.` : `Không tìm thấy ${data.value} để xóa.`;
-    if (data.values) return data.values.length ? data.values.join(", ") : "Cây rỗng.";
-    if (operation === "find-min" || operation === "find-max") {
-        return data.found ? `${operation === "find-min" ? "Nhỏ nhất" : "Lớn nhất"}: ${data.value}.` : "Cây rỗng.";
-    }
-    return "Thao tác hoàn tất.";
 }
 
 export default App;

@@ -178,6 +178,33 @@
     color: #3730a3;
 }
 .result-panel p { margin-top: 8px; overflow-wrap: anywhere; color: var(--muted); }
+.controls-panel { display: flex; flex-direction: column; gap: 24px; }
+.tree-setup { display: flex; flex-direction: column; gap: 12px; }
+.tree-setup h2, .info-panel h2 { font-size: 1.25rem; }
+.tree-setup p, .info-panel p { color: var(--muted); }
+.tree-setup form { display: flex; flex-direction: column; gap: 6px; }
+.tree-setup label { font-size: 0.9rem; font-weight: 600; }
+.tree-setup .button-group { display: flex; flex-direction: column; gap: 8px; }
+.tree-setup input, .tree-setup button {
+    min-width: 0;
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--subtle);
+    color: var(--text);
+}
+.tree-setup button { font-weight: 600; }
+.tree-setup button:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+.tree-setup .error-message { color: var(--danger); }
+.info-panel {
+    padding: clamp(16px, 2vw, 24px);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+.info-panel p { margin-top: 8px; overflow-wrap: anywhere; }
 .error-banner {
     display: flex;
     justify-content: space-between;
