@@ -1,18 +1,18 @@
 import { useState } from "react";
 import useBST from "./hooks/useBST";
-
 import TreeCanvas from "./components/Tree/TreeCanvas";
 import ControlPanel from "./components/Controls/ControlPanel";
 import AnimationControls from "./components/Controls/AnimationControls";
 import TreeSetupControls from "./components/Controls/TreeSetupControls";
 import TreeDetails from "./components/Tree/TreeDetails";
 import OperationResult from "./components/OperationResult";
-
-import "./styles/App.css";
+import "./App.css";
 
 function App() {
     const bst = useBST();
     const [selectedValue, setSelectedValue] = useState(null);
+    const step = bst.steps[bst.currentStep];
+
     const buildTree = async (values) => {
         const result = await bst.buildTree(values);
         if (result) setSelectedValue(null);
@@ -22,74 +22,65 @@ function App() {
         setSelectedValue(null);
         bst.reset();
     };
+
     return (
         <div className="app">
             <header className="app-header">
-                <h1>BST Visualizer</h1>
-                <p>
-                    Interactive Binary Search Tree Visualization
-                </p>
+                <div>
+                    <p className="app-eyebrow">Cấu trúc dữ liệu</p>
+                    <h1>BST Visualizer</h1>
+                    <p className="app-subtitle">Khám phá cây tìm kiếm nhị phân theo từng bước.</p>
+                </div>
+                <div className={"app-status" + (bst.loading ? " is-loading" : "")} role="status">
+                    <span className="status-dot" />
+                    {bst.loading ? "Đang xử lý" : "Sẵn sàng"}
+                </div>
             </header>
-            <main className="app-main">
-                <section className="control-section">
+
+            {bst.error && (
+                <div className="error-banner" role="alert">
+                    <div><strong>Không thể thực hiện thao tác</strong><p>{bst.error}</p></div>
+                    <button type="button" onClick={bst.clearError} aria-label="Đóng thông báo lỗi">Đóng</button>
+                </div>
+            )}
+
+            <main className="app-layout">
+                <aside className="panel controls-panel">
                     <TreeSetupControls buildTree={buildTree} loading={bst.loading} />
-                </section>
-                {/* Khu vuc dieu khien */}
-                <section className="control-section">
                     <ControlPanel
-                        insert={bst.insert}
-                        search={bst.search}
-                        deleteNode={bst.deleteNode}
-                        inorderTraversal={bst.inorderTraversal}
-                        preorderTraversal={bst.preorderTraversal}
-                        postorderTraversal={bst.postorderTraversal}
-                        findMax={bst.findMax}
-                        findMin={bst.findMin}
-                        reset={reset}
-                        loading={bst.loading}
+                        insert={bst.insert} search={bst.search} deleteNode={bst.deleteNode}
+                        inorderTraversal={bst.inorderTraversal} preorderTraversal={bst.preorderTraversal}
+                        postorderTraversal={bst.postorderTraversal} findMin={bst.findMin}
+                        findMax={bst.findMax} reset={reset} loading={bst.loading}
                     />
-                </section>
-
-                {/* Khu vuc hien thi cay */}
-                <section className="tree-section">
-                    <TreeCanvas
-                        root={bst.displayRoot}
-                        step={bst.steps[bst.currentStep]}
-                        selectedValue={selectedValue}
-                        onSelectNode={setSelectedValue}
-                    />
-                </section>
-
-                <TreeDetails root={bst.displayRoot} selectedValue={selectedValue} />
-                <OperationResult result={bst.operationResult} />
-
-                <section className="step-info">
-                    <h3>Current Operation</h3>
-
-                    {bst.steps[bst.currentStep] ? (
-                        <p>{bst.steps[bst.currentStep].message}</p>
-                    ) : (
-                        <p>Press Play or Next to start visualization.</p>
-                    )}
-                </section>
-
-                <section className="animation-section">
-                    <AnimationControls
-                        steps={bst.steps}
-                        currentStep={bst.currentStep}
-                        nextStep={bst.nextStep}
-                        previousStep={bst.previousStep}
-                        restartSteps={bst.restartSteps}
-                        loading={bst.loading}
-                    />
-                </section>
-
-                {/* Hien thi loi */}
-                {bst.error && (
-                    <div className="error-message">
-                        {bst.error}
-                    </div>
-                )}
+                </aside>
+                <div className="workspace">
+                    <section className="panel tree-panel" aria-busy={bst.loading}>
+                        <div className="panel-heading">
+                            <div><p className="section-label">Trực quan hóa</p><h2>Cây BST</h2></div>
+                        </div>
+                        <div className="tree-stage">
+                            <TreeCanvas root={bst.displayRoot} step={step}
+                                selectedValue={selectedValue} onSelectNode={setSelectedValue} />
+                            {bst.loading && (
+                                <div className="loading-overlay" role="status">
+                                    <span className="spinner" /> Đang cập nhật cây...
+                                </div>
+                            )}
+                        </div>
+                    </section>
+                    <section className="panel playback-panel">
+                        <AnimationControls
+                            steps={bst.steps} currentStep={bst.currentStep} nextStep={bst.nextStep}
+                            previousStep={bst.previousStep} restartSteps={bst.restartSteps} loading={bst.loading}
+                        />
+                        <p className="step-message" aria-live="polite">
+                            {step?.message || "Chọn Play hoặc Next để xem từng bước."}
+                        </p>
+                    </section>
+                    <TreeDetails root={bst.displayRoot} selectedValue={selectedValue} />
+                    <OperationResult result={bst.operationResult} />
+                </div>
             </main>
         </div>
     );

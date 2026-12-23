@@ -32,7 +32,9 @@ function useBST() {
                 : -1);
             return result;
         } catch (err) {
-            const message = err.response?.data?.message || err.message || "Đã xảy ra lỗi.";
+            const message = err.response?.data?.message || (err.request
+                ? "Không kết nối được backend. Kiểm tra máy chủ rồi thử lại."
+                : err.message) || "Đã xảy ra lỗi.";
             setError(message);
             return null;
         } finally {
@@ -61,7 +63,6 @@ function useBST() {
 
     const restartSteps = useCallback(() => {
         setCurrentStep(-1);
-        setOperationResult(null);
     }, []);
 
     const reset = () => {
@@ -70,6 +71,7 @@ function useBST() {
         setSteps([]);
         setCurrentStep(-1);
         setError(null);
+        setOperationResult(null);
     };
 
     // Replay structural changes up to the selected step, including a null root.
@@ -83,6 +85,7 @@ function useBST() {
         operationResult,
         loading,
         error,
+        clearError: () => setError(null),
         insert,
         buildTree,
         search,

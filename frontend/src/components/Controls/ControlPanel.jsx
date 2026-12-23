@@ -23,9 +23,7 @@ function ControlPanel({
             return;
         }
         const result = await operation(number);
-        if (result) {
-            setValue("");
-        }
+        if (result) setValue("");
     };
     return (
         <div className="control-panel">
@@ -33,8 +31,12 @@ function ControlPanel({
             <div className="value-input">
                 <input
                     type="number"
+                    aria-label="Giá trị node"
                     value={value}
                     onChange={(e) => setValue(e.target.value)}
+                    onKeyDown={(event) => {
+                        if (event.key === "Enter" && !loading) handleValueOperation(insert);
+                    }}
                     placeholder="Nhập giá trị..."
                     disabled={loading}
                 />
@@ -49,7 +51,7 @@ function ControlPanel({
                 </button>
             </div>
             <div className="traversal-controls">
-                <button onClick={inorderTraversal} disabled={loading}>
+                    <button onClick={inorderTraversal} disabled={loading}>
                     Duyệt In-order
                 </button>
                 <button onClick={preorderTraversal} disabled={loading}>
@@ -69,7 +71,7 @@ function ControlPanel({
             </div>
             <div className="reset-control">
                 <button onClick={reset} disabled={loading}>
-                    Xóa toàn bộ cây
+                    Đặt lại
                 </button>
             </div>
         </div>
